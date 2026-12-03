@@ -1,4 +1,4 @@
-// Loopback companion for the recorder. Its only device data is cable presence.
+// Loopback companion for the recorder and the paired board’s USB internet connection.
 import {spawn} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -12,6 +12,13 @@ const origins = new Set([localOrigin, 'https://beatblocks-playground.homerclare.
 export function createCompanion(readPage) {
   const clients = new Set();
   let status = 'unknown';
+  let relaySeen = 0;
+  let boardConfirmed = 0;
+  function relayUpdate(state) {
+    if (state === 'ok') relaySeen = Date.now();
+    else if (state === 'confirmed') boardConfirmed = Date.now();
+    else { relaySeen = 0; boardConfirmed = 0; }
+  }
   function send(response) {
     response.write('data: ' + status + '\n\n');
   }
@@ -30,6 +37,13 @@ export function createCompanion(readPage) {
       return;
     }
     const pathname = request.url.split('?', 1)[0];
+    if (pathname === '/usb/relay' && request.method === 'GET') {
+      response.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify({
+        cable:status, online:status === 'connected' && Math.min(relaySeen, boardConfirmed) > Date.now() - 6000,
+        lastForwardedAt:relaySeen, lastBoardConfirmation:boardConfirmed
+      }));
+      return;
+    }
     if (pathname === '/usb/events') {
       if (origin) {
         response.setHeader('Access-Control-Allow-Origin', origin);
@@ -65,24 +79,43 @@ export function createCompanion(readPage) {
     }
     response.writeHead(404).end();
   });
-  return {server, update};
+  return {server, update, relayUpdate};
 }
 
 function run(serial) {
   if (!serial) throw new Error('Missing paired USB board. Run install.sh with the board attached.');
-  const {server, update} = createCompanion(() => readFile(new URL('./index.html', import.meta.url)));
-  let monitor;
+  const {server, update, relayUpdate} = createCompanion(() => readFile(new URL('./index.html', import.meta.url)));
+  let monitor, relay;
+  let attached = false;
+  function startRelay() {
+    if (!attached || relay) return;
+    relay = spawn('/usr/bin/python3', ['-B', fileURLToPath(new URL('./relay.py', import.meta.url)), serial],
+      {stdio:['pipe', 'pipe', 'inherit']});
+    createInterface({input:relay.stdout}).on('line', relayUpdate);
+    relay.on('error', () => relayUpdate(false));
+    relay.once('close', () => {
+      relay = null;
+      relayUpdate(false);
+      if (attached) setTimeout(startRelay, 1000);
+    });
+  }
+  function cable(next) {
+    update(next);
+    attached = next === 'connected';
+    if (attached) startRelay();
+    else relay?.kill();
+  }
   function observe() {
     const binary = fileURLToPath(new URL('./usb-watch', import.meta.url));
     monitor = spawn(binary, [serial], {stdio:['ignore', 'pipe', 'inherit']});
-    createInterface({input:monitor.stdout}).on('line', update);
-    monitor.on('error', () => update('unknown'));
+    createInterface({input:monitor.stdout}).on('line', cable);
+    monitor.on('error', () => cable('unknown'));
     monitor.once('close', () => {
-      update('unknown');
+      cable('unknown');
       setTimeout(observe, 1000);
     });
   }
-  process.on('exit', () => monitor?.kill());
+  process.on('exit', () => { attached = false; relay?.kill(); monitor?.kill(); });
   process.once('SIGTERM', () => process.exit(0));
   server.listen(port, '127.0.0.1', observe);
 }

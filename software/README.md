@@ -12,7 +12,9 @@ Under **Row sounds**, choose an instrument for each row and select **Apply**. Th
 
 Choose **Rename & comment** beside a saved take to give it a name or add comments for others in the room. Clearing the name restores its original time-based label. Names and comments are available even when the board is offline.
 
-The connection button reports local USB cable status. On this Mac the BeatBlocks USB helper observes device attachment in macOS. To install it with the board connected, run `bash mac-usb/install.sh` from `software/` after building the page. Open the room through the local recorder in Safari if the hosted page cannot access the helper. The USB connection and the board’s Wi-Fi room can have different states.
+With the paired ESP32 plugged into this Mac by USB, BeatBlocks uses the Mac’s internet connection. Switch the Mac to a guest network or a personal hotspot and open the same room. Complete any guest Wi-Fi sign-in on the Mac. The board sends its sensor readings, recordings and game messages through the cable and receives the website’s commands in return. The helper starts at login. When the USB relay is unavailable, a powered board retries its own saved Wi-Fi.
+
+To install the helper on a Mac, connect the board, build the page, and run `bash mac-usb/install.sh` from `software/`. The firmware and helper both need USB relay support. The connection button reports cable presence on this Mac, and the recorder shows **Ready** when the room is receiving live readings.
 
 The backend stores takes in the room’s D1 database. A recording already started continues when the website closes. Open the room again to stop it. The board buffers unacknowledged events in memory through a Wi-Fi outage and retries them. Power loss discards events still in board RAM. If the buffer fills, the recorder reports the loss and excludes incomplete takes from the library. A firmware reset in the middle of a take also leaves it incomplete.
 

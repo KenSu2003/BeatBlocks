@@ -24,7 +24,7 @@ if [[ -z "$serial" ]]; then
 fi
 mkdir -p "$support" "$(dirname "$plist")"
 cp ../public/index.html "$tempdir/index.html"
-cp server.mjs "$tempdir/server.mjs"
+cp server.mjs relay.py "$tempdir/"
 printf '%s\n' "$serial" > "$tempdir/paired-serial"
 /usr/bin/python3 - "$tempdir/agent.plist" "$label" "$node_bin" "$support/server.mjs" "$serial" <<'PY'
 import plistlib, sys
@@ -40,7 +40,7 @@ replace_file() {
   mv -f "$staged" "$target"
 }
 runtime_changed=false
-for file in usb-watch index.html server.mjs paired-serial; do
+for file in usb-watch index.html server.mjs relay.py paired-serial; do
   if cmp -s "$tempdir/$file" "$support/$file"; then continue; fi
   mode=600
   if [[ "$file" = usb-watch ]]; then mode=700; fi

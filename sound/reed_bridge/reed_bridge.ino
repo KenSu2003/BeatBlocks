@@ -209,7 +209,7 @@ static bool serviceSong() {
 static beatblocks::SoundPair playingSounds;
 static bool kitReportPending = false;
 static float bpmFiltered = 96.0f;
-static char lineBuf[768];
+static char lineBuf[832];
 static size_t lineLen = 0;
 static bool discardLine = false;
 
@@ -564,6 +564,8 @@ void setup() {
   // LEDs first — same path as lighting/playhead (known good).
   setupPlayheadLeds();
 
+  Serial.setRxBufferSize(2048);
+  Serial.setTxBufferSize(6144);
   Serial.begin(115200);
   delay(300);
   Serial.println();

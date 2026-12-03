@@ -1,4 +1,5 @@
 #include "RoomLink.h"
+#include "UsbRoomLink.h"
 #include "PerformanceCapture.h"
 #include "SongChallenge.h"
 #include <esp_heap_caps.h>
@@ -25,6 +26,7 @@ static bool clockRunning=false;
 static portMUX_TYPE captureLock=portMUX_INITIALIZER_UNLOCKED;
 static std::atomic<uint8_t> pendingHat{0};
 static std::atomic<const char*> status{"not paired"};
+static std::atomic<bool> usingUsb{false};
 static std::atomic<int> httpStatus{0}, lastDisconnect{0};
 static const char* joinStatus(int reason){
   switch(reason){
@@ -45,6 +47,7 @@ static const char* jsonString(cJSON* object,const char* key) {
   return cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(object,key));
 }
 bool command(const char* line) {
+  if(usbroom::command(line))return true;
   if(strcmp(line,"CLOCK?")==0){
     portENTER_CRITICAL(&captureLock);
     const uint8_t position=capture.step, bpm=capture.bpm;
@@ -159,7 +162,7 @@ static void networkTask(void*){
   WiFi.setAutoReconnect(false); // The worker owns retries and credential replacement.
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info){
     lastDisconnect=info.wifi_sta_disconnected.reason;
-    pauseSong();
+    if(!usingUsb.load())pauseSong();
   },ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   Preferences preferences;
   if(!preferences.begin("beatblocks",false)){status="pairing storage error";vTaskDelete(nullptr);return;}
@@ -178,6 +181,7 @@ static void networkTask(void*){
   esp_http_client_handle_t client=nullptr;
   Reply reply;
   uint32_t retryMs=1000;
+  uint32_t usbFailedAt=0;
   for(;;){
     if(configure || xQueueReceive(settings,&pair,0)==pdTRUE){
       if(client){esp_http_client_cleanup(client);client=nullptr;}
@@ -192,6 +196,7 @@ static void networkTask(void*){
         const uint32_t songSeed=esp_random();
         portENTER_CRITICAL(&captureLock);capture.reset(roomToken(room.c_str()));game.resetStream(songSeed);rowSample=0;portEXIT_CRITICAL(&captureLock);
       }
+      usingUsb=false;usbFailedAt=0;
       configure=false;lastDisconnect=0;pendingHat=0;httpStatus=0;retryMs=1000;
       if(!roomToken(room.c_str())){
         WiFi.mode(WIFI_OFF);status="not paired";
@@ -206,7 +211,18 @@ static void networkTask(void*){
       }
     }
     if(roomToken(room.c_str())){
-      if(WiFi.status()!=WL_CONNECTED){
+      const bool usb=usbroom::available() && (!usbFailedAt || uint32_t(millis()-usbFailedAt)>=12000);
+      if(usb!=usingUsb.exchange(usb)){
+        if(usb){
+          // Only one transport publishes frames. Leave the saved Wi-Fi credentials intact.
+          if(client){esp_http_client_cleanup(client);client=nullptr;}
+          WiFi.mode(WIFI_OFF);
+        }else{
+          WiFi.mode(WIFI_STA);WiFi.begin();
+          configTime(0,0,"time.google.com","pool.ntp.org");
+        }
+      }
+      if(!usb && WiFi.status()!=WL_CONNECTED){
         wifi_config_t saved{};
         bool hasNetwork=esp_wifi_get_config(WIFI_IF_STA,&saved)==ESP_OK && saved.sta.ssid[0];
         status=hasNetwork?joinStatus(lastDisconnect.load()):"no saved Wi-Fi";
@@ -215,7 +231,7 @@ static void networkTask(void*){
       }else if(time(nullptr)<1700000000){
         status="Wi-Fi connected, waiting for clock";retryMs=1000;
       }else{
-        if(!client){
+        if(!usb && !client){
           String url=String("https://beatblocks-playground.homerclare.chatgpt.site/api/sessions/")+room;
           esp_http_client_config_t conf{};
           conf.url=url.c_str();conf.method=HTTP_METHOD_POST;conf.crt_bundle_attach=esp_crt_bundle_attach;
@@ -264,9 +280,15 @@ static void networkTask(void*){
         }
         json[len++]=']';json[len++]='}';json[len]=0;
         reply=Reply{};
-        if(client)esp_http_client_set_post_field(client,json,len);
-        bool ok=client && esp_http_client_perform(client)==ESP_OK;
-        httpStatus=ok?esp_http_client_get_status_code(client):0;
+        if(usb){
+          httpStatus=usbroom::post(room.c_str(),json,len,reply.text,sizeof(reply.text));
+          if(httpStatus!=200)usbFailedAt=millis();
+          else usbFailedAt=0;
+        }else{
+          if(client)esp_http_client_set_post_field(client,json,len);
+          bool ok=client && esp_http_client_perform(client)==ESP_OK;
+          httpStatus=ok?esp_http_client_get_status_code(client):0;
+        }
         cJSON* body=(httpStatus==200 && !reply.overflow)?cJSON_Parse(reply.text):nullptr;
         auto hat=cJSON_GetObjectItemCaseSensitive(body,"hat");
         if(cJSON_IsNumber(hat) && hat->valueint==hat->valuedouble && hat->valueint>=0 && hat->valueint<=255){
@@ -301,7 +323,7 @@ static void networkTask(void*){
             }else game.pause();
             if(hasCommand && !game.ownsTransport() && rec->valuedouble==1)capture.setRecording(now,true);
             portEXIT_CRITICAL(&captureLock);
-            status="room online";retryMs=n==32?10:250;
+            status=usb?"room online via USB":"room online";retryMs=n==32?10:250;
           }else{pauseSong();status="waiting for recorder service";retryMs=1000;}
         }else{
           pauseSong();
@@ -313,10 +335,18 @@ static void networkTask(void*){
       }
     }
     // A USB re-pair wakes the worker even during backoff. The next pass consumes it.
-    xQueuePeek(settings,&pair,pdMS_TO_TICKS(room.length()?retryMs:1000));
+    // Notice a newly attached Mac promptly during a direct-network retry.
+    const uint32_t waitStart=millis();
+    const uint32_t delayMs=room.length()?retryMs:1000;
+    while(uint32_t(millis()-waitStart)<delayMs){
+      uint32_t left=delayMs-uint32_t(millis()-waitStart);
+      if(xQueuePeek(settings,&pair,pdMS_TO_TICKS(std::min<uint32_t>(left,250)))==pdTRUE)break;
+      if(!usingUsb && usbroom::available() && (!usbFailedAt || uint32_t(millis()-usbFailedAt)>=12000))break;
+    }
   }
 }
 void start(){
+  usbroom::begin();
   capture.capacity=32768;
   capture.buffer=static_cast<Frame*>(heap_caps_calloc(capture.capacity,sizeof(Frame),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
   if(!capture.buffer){
