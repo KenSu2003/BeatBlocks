@@ -24,7 +24,7 @@ If turning the knob makes tempo go the wrong way, swap the two outer wires.
 
 ## Playhead LEDs (used by `reed_bridge`)
 
-Step order: **21 → 47 → 48 → 45 → 38 → 39 → 40 → 41**  
+Step order: **41 → 40 → 39 → 38 → 45 → 48 → 47 → 21**  
 Each LED: GPIO → resistor → LED → GND. See `lighting/WIRING.md`.
 
 ## Flash sketches

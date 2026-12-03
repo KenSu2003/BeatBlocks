@@ -5,15 +5,15 @@
   Two rows × 8 steps → kick[8] / snare[8]
   Each reed: GPIO ↔ NO switch ↔ GND (INPUT_PULLUP)
 
-  Kick  GPIOs:  4, 5, 6, 7, 8, 9, 10, 11
-  Snare GPIOs: 12, 13, 3, 15, 16, 17, 18, 46
+  Kick  GPIOs:  4, 5, 6, 7, 10, 11, 12, 13
+  Snare GPIOs: 15, 16, 17, 18, 8, 3, 46, 9
 */
 
 #include <Arduino.h>
 
 static const int kNumSteps = 8;
-static const int kKickPins[kNumSteps]  = {4, 5, 6, 7, 8, 9, 10, 11};
-static const int kSnarePins[kNumSteps] = {12, 13, 3, 15, 16, 17, 18, 46};
+static const int kKickPins[kNumSteps]  = {4, 5, 6, 7, 10, 11, 12, 13};
+static const int kSnarePins[kNumSteps] = {15, 16, 17, 18, 8, 3, 46, 9};
 
 static int8_t kick[kNumSteps];
 static int8_t snare[kNumSteps];
@@ -50,8 +50,8 @@ void setup() {
   Serial.begin(115200);
   delay(400);
   Serial.println("BeatBlocks full16 reed map");
-  Serial.println("Kick : GPIO 4,5,6,7,8,9,10,11");
-  Serial.println("Snare: GPIO 12,13,3,15,16,17,18,46");
+  Serial.println("Kick : GPIO 4,5,6,7,10,11,12,13");
+  Serial.println("Snare: GPIO 15,16,17,18,8,3,46,9");
 
   for (int i = 0; i < kNumSteps; i++) {
     pinMode(kKickPins[i], INPUT_PULLUP);

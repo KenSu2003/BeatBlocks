@@ -19,10 +19,10 @@
     DIN  → GPIO 1
     Pot → 3.3V / GPIO 14 / GND
     Playhead LEDs (step 0..7):
-      21, 47, 48, 45, 38, 39, 40, 41
+      41, 40, 39, 38, 45, 48, 47, 21
       each: GPIO → resistor → LED → GND
-    Kick reeds:  4, 5, 6, 7, 8, 9, 10, 11
-    Snare reeds: 12, 13, 3, 15, 16, 17, 18, 46
+    Kick reeds:  4, 5, 6, 7, 10, 11, 12, 13
+    Snare reeds: 15, 16, 17, 18, 8, 3, 46, 9
       each: GPIO ↔ NO reed ↔ GND (INPUT_PULLUP; LOW = magnet)
 */
 
@@ -45,9 +45,9 @@ static const int kSampleRate = KICK_SAMPLE_RATE;
 static const int kNumSteps = 8;
 static const int kBpmMin = 50;
 static const int kBpmMax = 170;
-static const int kLedPins[kNumSteps] = {21, 47, 48, 45, 38, 39, 40, 41};
-static const int kKickReedPins[kNumSteps] = {4, 5, 6, 7, 8, 9, 10, 11};
-static const int kSnareReedPins[kNumSteps] = {12, 13, 3, 15, 16, 17, 18, 46};
+static const int kLedPins[kNumSteps] = {41, 40, 39, 38, 45, 48, 47, 21};
+static const int kKickReedPins[kNumSteps] = {4, 5, 6, 7, 10, 11, 12, 13};
+static const int kSnareReedPins[kNumSteps] = {15, 16, 17, 18, 8, 3, 46, 9};
 static const i2s_data_bit_width_t kBits = I2S_DATA_BIT_WIDTH_16BIT;
 static const i2s_mode_t kMode = I2S_MODE_STD;
 static const i2s_slot_mode_t kSlot = I2S_SLOT_MODE_STEREO;

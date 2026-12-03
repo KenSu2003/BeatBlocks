@@ -6,13 +6,13 @@
   Wiring: GPIO → resistor → LED → GND
 
   Step → GPIO (physical order):
-    0:21  1:47  2:48  3:45  4:38  5:39  6:40  7:41
+    0:41  1:40  2:39  3:38  4:45  5:48  6:47  7:21
 */
 
 #include <Arduino.h>
 
 static const int kNumSteps = 8;
-static const int kLedPins[kNumSteps] = {21, 47, 48, 45, 38, 39, 40, 41};
+static const int kLedPins[kNumSteps] = {41, 40, 39, 38, 45, 48, 47, 21};
 static const int kStepMs = 200;
 
 static void setPlayhead(int step) {

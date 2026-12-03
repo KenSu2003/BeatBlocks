@@ -16,7 +16,7 @@ Target: feed the same `kick[]` / `snare[]` arrays used by `sound/reed_bridge`.
 |----------|--------|
 | I²S | **2** (BCLK), **42** (LRC), **1** (DIN) |
 | Tempo pot | **14** |
-| Playhead LEDs | **21, 47, 48, 45, 38, 39, 40, 41** |
+| Playhead LEDs | **41, 40, 39, 38, 45, 48, 47, 21** |
 
 ## Full 16-reed map
 
@@ -24,14 +24,14 @@ Each reed: GPIO ↔ NO switch ↔ GND.
 
 | Step | Kick GPIO | Snare GPIO |
 |------|-----------|------------|
-| 0 | 4 | 12 |
-| 1 | 5 | 13 |
-| 2 | 6 | 3 |
-| 3 | 7 | 15 |
-| 4 | 8 | 16 |
-| 5 | 9 | 17 |
-| 6 | 10 | 18 |
-| 7 | 11 | 46 |
+| 0 | 4 | 15 |
+| 1 | 5 | 16 |
+| 2 | 6 | 17 |
+| 3 | 7 | 18 |
+| 4 | 10 | 8 |
+| 5 | 11 | 3 |
+| 6 | 12 | 46 |
+| 7 | 13 | 9 |
 
 ```bash
 ./reed/flash.sh full16
