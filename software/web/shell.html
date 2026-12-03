@@ -22,7 +22,11 @@
 </section>
 <section id="recorder-panel" aria-labelledby="title"><div class="intro"><h1 id="title">Performance recorder</h1><p>Watch the board live. Start a recording whenever you’re ready.</p></div>
 <div id="recorder-board-mount"><div id="live-instrument" class="instrument"><div class="instrument-head"><h2 id="board-title">Live board</h2><span id="status" role="status">Waiting for board</span></div>
-<div class="song-only song-cue-head"><div><p id="song-cue"></p><h2 id="song-goal" aria-live="polite">Get ready</h2><p id="song-targets"></p><p id="song-feedback" role="status" aria-atomic="true"></p></div><div class="song-stats"><strong id="song-lives">3 hearts</strong><span id="song-hits">0 matched</span><output id="song-run-time" aria-label="Game time remaining" aria-live="off"></output><output id="song-time" aria-label="Current cue time remaining" aria-live="off"></output></div></div>
+<div class="song-only song-cue-head"><div><p id="song-cue"></p><h2 id="song-goal" aria-live="polite">Get ready</h2><p id="song-targets"></p><p id="song-feedback" role="status" aria-atomic="true"></p></div><div class="song-stats"><strong id="song-lives" aria-live="polite" aria-atomic="true">3 hearts</strong>
+<svg id="song-hearts" data-lives="3" viewBox="0 0 70 22" aria-hidden="true" focusable="false">
+  <defs><path id="song-heart-shape" d="M11 19.5 3.5 12C-2.5 6 5.3-1.5 11 5.1 16.7-1.5 24.5 6 18.5 12Z"/></defs>
+  <use href="#song-heart-shape"/><use href="#song-heart-shape" x="24"/><use href="#song-heart-shape" x="48"/>
+</svg><span id="song-hits">0 matched</span><output id="song-run-time" aria-label="Game time remaining" aria-live="off"></output><output id="song-time" aria-label="Current cue time remaining" aria-live="off"></output></div></div>
 <form id="row-sounds" aria-labelledby="row-sounds-title">
 <div class="sound-heading"><h3 id="row-sounds-title">Row sounds</h3><span role="status" aria-live="polite"></span></div>
 <div class="sound-fields"><label>Top row<select name="topSound" disabled></select></label>

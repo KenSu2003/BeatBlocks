@@ -237,7 +237,12 @@ dialog{width:min(94%,26rem);background:var(--paper);color:var(--ink);border:1px 
 .song-cue-head p { margin: 0; font-size: .9rem; color: #d0d9d4; }
 #song-targets { color: #a8d9e6; }
 .song-stats { display: grid; gap: .15rem; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#song-lives { color: #f6d69b; }
+#song-lives { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#song-hearts { justify-self: end; width: 4.2rem; height: auto; color: #ff948a; }
+#song-hearts use { fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+#song-hearts[data-lives="0"] use,
+#song-hearts[data-lives="1"] use:nth-last-child(-n+2),
+#song-hearts[data-lives="2"] use:last-child { fill: none; }
 #song-hits, #song-time { font-size: .9rem; }
 #song-time { color: #f6d69b; }
 /* The gold outline marks a requested slot; an ivory token always means a real block. */
@@ -309,7 +314,11 @@ dialog{width:min(94%,26rem);background:var(--paper);color:var(--ink);border:1px 
 </section>
 <section id="recorder-panel" aria-labelledby="title"><div class="intro"><h1 id="title">Performance recorder</h1><p>Watch the board live. Start a recording whenever you’re ready.</p></div>
 <div id="recorder-board-mount"><div id="live-instrument" class="instrument"><div class="instrument-head"><h2 id="board-title">Live board</h2><span id="status" role="status">Waiting for board</span></div>
-<div class="song-only song-cue-head"><div><p id="song-cue"></p><h2 id="song-goal" aria-live="polite">Get ready</h2><p id="song-targets"></p><p id="song-feedback" role="status" aria-atomic="true"></p></div><div class="song-stats"><strong id="song-lives">3 hearts</strong><span id="song-hits">0 matched</span><output id="song-run-time" aria-label="Game time remaining" aria-live="off"></output><output id="song-time" aria-label="Current cue time remaining" aria-live="off"></output></div></div>
+<div class="song-only song-cue-head"><div><p id="song-cue"></p><h2 id="song-goal" aria-live="polite">Get ready</h2><p id="song-targets"></p><p id="song-feedback" role="status" aria-atomic="true"></p></div><div class="song-stats"><strong id="song-lives" aria-live="polite" aria-atomic="true">3 hearts</strong>
+<svg id="song-hearts" data-lives="3" viewBox="0 0 70 22" aria-hidden="true" focusable="false">
+  <defs><path id="song-heart-shape" d="M11 19.5 3.5 12C-2.5 6 5.3-1.5 11 5.1 16.7-1.5 24.5 6 18.5 12Z"/></defs>
+  <use href="#song-heart-shape"/><use href="#song-heart-shape" x="24"/><use href="#song-heart-shape" x="48"/>
+</svg><span id="song-hits">0 matched</span><output id="song-run-time" aria-label="Game time remaining" aria-live="off"></output><output id="song-time" aria-label="Current cue time remaining" aria-live="off"></output></div></div>
 <form id="row-sounds" aria-labelledby="row-sounds-title">
 <div class="sound-heading"><h3 id="row-sounds-title">Row sounds</h3><span role="status" aria-live="polite"></span></div>
 <div class="sound-fields"><label>Top row<select name="topSound" disabled></select></label>
@@ -1370,6 +1379,8 @@ dialog{width:min(94%,26rem);background:var(--paper);color:var(--ink);border:1px 
       set("song-cue", view.cue);
       set("song-targets", view.target?.label ?? "");
       set("song-lives", view.lives + " " + (view.lives === 1 ? "heart" : "hearts"));
+      const hearts = get("song-hearts"), lives = String(view.lives);
+      if (hearts.dataset.lives !== lives) hearts.dataset.lives = lives;
       set("song-hits", view.hits + " matched");
       set("song-start", view.button);
       const song = board?.song;

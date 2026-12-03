@@ -186,14 +186,21 @@ test('the panel flashes a witnessed miss once, persists the final miss, and clea
  const next={...first,seq:4,cue:2,lives:2,last:'miss',dueAt:10000,missMissing:1024,missExtra:16};
  const update=(s,fresh=true)=>panel.update({...board,song:s},fresh,'room');
  const status=()=>nodes.get('song-feedback').textContent;
+ const expectLives=(count,label)=>{
+  assert.equal(nodes.get('song-hearts').dataset.lives,String(count));
+  assert.equal(nodes.get('song-lives').textContent,label);
+ };
  update(first);assert.equal(panel.shownCue,'a.1.3');
+ expectLives(3,'3 hearts');
  now=5100;update(next);assert.equal(status(),'Missed bottom 3. Extra block at top 5.');
+ expectLives(2,'2 hearts');
  now=7200;update({...next,sample:99});assert.match(status(),/bottom 3/);
  now=7501;t.mock.timers.tick(100);assert.doesNotMatch(status(),/bottom 3/);
  update(next);assert.doesNotMatch(status(),/bottom 3/);
  now=10100;
  const later={...next,seq:5,cue:3,lives:1,dueAt:15000,missMissing:128,missExtra:0};
  update(later);assert.equal(status(),'Missed top 8.');
+ expectLives(1,'1 heart');
  // Reconnect during the same round must not announce its result again.
  update(later,false);update(later);assert.doesNotMatch(status(),/Missed top 8/);
  globalThis.document.hidden=true;listeners.get('visibilitychange')();
@@ -202,9 +209,11 @@ test('the panel flashes a witnessed miss once, persists the final miss, and clea
  now=15001;
  const final={...later,phase:'lost',seq:6,slot:0,lives:0,hits:3,dueAt:0,musicPlaying:0,missMissing:0,missExtra:16};
  update(final);assert.match(status(),/3 patterns\. Extra block at top 5\./);
+ expectLives(0,'0 hearts');
  now+=15000;t.mock.timers.tick(100);update(final);assert.match(status(),/Extra block at top 5/);
  await nodes.get('song-start').onclick();assert.doesNotMatch(status(),/Extra block/);
  update({...first,rev:2,seq:7,dueAt:now+5000});assert.doesNotMatch(status(),/Extra block/);
+ expectLives(3,'3 hearts');
  // Joining a different boot midway through a round does not replay its prior verdict.
  panel.update({...board,stream:'b',song:next},true,'another-room');assert.doesNotMatch(status(),/bottom 3/);
 });

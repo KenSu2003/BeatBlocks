@@ -27,7 +27,12 @@
 .song-cue-head p { margin: 0; font-size: .9rem; color: #d0d9d4; }
 #song-targets { color: #a8d9e6; }
 .song-stats { display: grid; gap: .15rem; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#song-lives { color: #f6d69b; }
+#song-lives { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#song-hearts { justify-self: end; width: 4.2rem; height: auto; color: #ff948a; }
+#song-hearts use { fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+#song-hearts[data-lives="0"] use,
+#song-hearts[data-lives="1"] use:nth-last-child(-n+2),
+#song-hearts[data-lives="2"] use:last-child { fill: none; }
 #song-hits, #song-time { font-size: .9rem; }
 #song-time { color: #f6d69b; }
 /* The gold outline marks a requested slot; an ivory token always means a real block. */

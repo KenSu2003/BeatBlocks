@@ -38,6 +38,8 @@ export function setupSongPanel({post,now,modeChanged,initialTrack=null,trackChan
   set('song-goal',view.goal);set('song-cue',view.cue);
   set('song-targets',view.target?.label??'');
   set('song-lives',view.lives+' '+(view.lives===1?'heart':'hearts'));
+  const hearts=get('song-hearts'), lives=String(view.lives);
+  if(hearts.dataset.lives!==lives)hearts.dataset.lives=lives;
   set('song-hits',view.hits+' matched');set('song-start',view.button);
   const song=board?.song;
   const selected=SONGS.find(entry=>entry.id===(chosenTrack??song?.track))??SONGS[0];
