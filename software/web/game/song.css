@@ -12,7 +12,6 @@
 #live-instrument .song-cue-head { display: none; }
 .song-intro { margin-bottom: .65rem; }
 .song-intro p { font-size: .95rem; }
-.song-instructions { margin: 0 0 1rem; }
 #song-start { background: #236876; color: white; border-color: #236876; min-height: 44px; flex-shrink: 0; }
 #song-start:hover:enabled { background: #184e59; }
 #song-board-mount .instrument-head, #song-board-mount #row-sounds { display: none; }
@@ -59,7 +58,6 @@
   main:has(#song-panel:not([hidden])) .mode-switch { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); margin: 0; }
   .song-intro { margin: .65rem 0 .35rem; }
   .song-intro h1 { font-size: 2rem; }
-  #song-panel[data-timed=true] .song-instructions,
   #song-panel[data-timed=true] .song-intro p { display: none; }
   #song-board-mount .instrument { padding-block: 15px; }
   #song-board-mount .song-cue-head { min-height: 0; margin-bottom: .45rem; padding-bottom: .5rem; }

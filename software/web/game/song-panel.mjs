@@ -54,7 +54,6 @@ export function setupSongPanel({post,now,modeChanged,initialTrack=null,trackChan
   track.value=String(selected.id);
   track.disabled=Boolean(pending || songBusy(board) || (limit===0 && !unavailable));
   set('song-credit',selected.credit);
-  set('song-arrangement',selected.arrangement??'');
   get('song-instrument-label').hidden=Boolean(selected.fixedKit);
   get('song-instrument-status').hidden=Boolean(selected.fixedKit);
   if(online && unavailable && view.command===1)feedback='Update the board firmware to play '+selected.title+'.';

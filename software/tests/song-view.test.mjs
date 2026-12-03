@@ -141,8 +141,6 @@ test('the picker shows the drum kit or Ant-Man melody controls and checks each b
  update({...ready,maxTrack:2});
  assert.equal(picker.children[2].disabled,false);assert.equal(start.disabled,false);
  assert.match(nodes.get('song-credit').textContent,/Queen.*Drum Exercise/i);
- assert.match(nodes.get('song-arrangement').textContent,/kick, snare.{1,10}hi-hat/i);
- assert.match(nodes.get('song-arrangement').textContent,/82 BPM/);
  assert.equal(nodes.get('song-instrument-label').hidden,true);
  assert.equal(nodes.get('song-instrument-status').hidden,true);
  await start.onclick();assert.equal(requests[0].track,2);
@@ -153,7 +151,6 @@ test('the picker shows the drum kit or Ant-Man melody controls and checks each b
   picker.value=track;picker.onchange();
   assert.equal(nodes.get('song-instrument-label').hidden,false);
   assert.equal(nodes.get('song-instrument-status').hidden,false);
-  assert.doesNotMatch(nodes.get('song-arrangement').textContent,/kick|hi-hat|82 BPM/i);
  }
  const newer={...ready,rev:2,track:2,maxTrack:3};
  update(newer);
@@ -161,7 +158,6 @@ test('the picker shows the drum kit or Ant-Man melody controls and checks each b
  assert.equal(picker.children[3].disabled,false);
  picker.value='3';picker.onchange();
  assert.match(nodes.get('song-credit').textContent,/Christopher Beck · Arr\. Michael Brown · Oboe · Measures 17–34/);
- assert.match(nodes.get('song-arrangement').textContent,/4\/4 and 3\/4.*129 BPM/);
  assert.equal(nodes.get('song-instrument-label').hidden,false);
  assert.equal(nodes.get('song-instrument-status').hidden,false);
  update({...newer,maxTrack:2});
