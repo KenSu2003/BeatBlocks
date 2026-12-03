@@ -1,16 +1,20 @@
 import test from 'node:test';
 import {initialPlayback,schedulePlayback} from '../lib/timing.mjs';
 import fs from 'node:fs';
+import * as catalog from '../lib/sound-catalog.mjs';
+import * as samples from '../lib/sound-samples.mjs';
+import * as timing from '../lib/timing.mjs';
+import { SharedSessionClient } from '../lib/session-client.mjs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 // Execute the actual demo script with deterministic DOM/audio/clock substitutes.
 // This verifies control and sequencing logic, not real audio output or hardware.
-const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
-let code=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const studioSource = fs.readFileSync(new URL('../web/studio/studio.mjs', import.meta.url), 'utf8');
+let code = studioSource.replace(/^import .*;$/gm, '').replace('export function createStudio', 'function createStudio');
 code=code.replace('queue.push({time:', 'auditEvents.push({time:nextTime,step:nextStep,hits:hits.slice(),loop,applied,partner:partner.slice()});queue.push({time:');
 code=code.replace('queue.push({time:audioTime,', 'auditEvents.push({time:audioTime,serverAt:tick.at,absoluteStep:tick.step,frameRevision:frame.revision,hits:hits.slice()});queue.push({time:audioTime,');
-code=code.replace(/\}\)\(\);\s*$/,`window.testHooks={scheduler,animate,stop,start,valid,share:(p)=>{session={playback:p,clock:{ready:true,offset:epoch-perfOrigin,errorMs:0,now:()=>epoch+performance.now()-perfOrigin,toServer:t=>t+epoch-perfOrigin,toPerformance:t=>t-epoch+perfOrigin},monotonic:()=>performance.now(),get lastContact(){return performance.now()-sessionAge();},syncClock:async()=>{},queue:[]};const f=p.frames.at(-1);receiveShared({pattern:f.pattern,partner:f.partner,bpm:f.bpm,soundSet:f.soundSet});},updatePlayback:p=>{session.playback=p;},get:()=>({pattern:clone(pattern),draft:draft.slice(),partner:partner.slice(),pending:pending?.slice(),playing,bpm,nextStep,nextTime,queue:queue.slice(),sources:activeSources.size})};})();`);
+code=code.replace('return { setVisible };', `window.testHooks={scheduler,animate,stop,start,valid,share:(p)=>{session={playback:p,clock:{ready:true,offset:epoch-perfOrigin,errorMs:0,now:()=>epoch+performance.now()-perfOrigin,toServer:t=>t+epoch-perfOrigin,toPerformance:t=>t-epoch+perfOrigin},monotonic:()=>performance.now(),get lastContact(){return performance.now()-sessionAge();},syncClock:async()=>{},queue:[]};const f=p.frames.at(-1);receiveShared({pattern:f.pattern,partner:f.partner,bpm:f.bpm,soundSet:f.soundSet});},updatePlayback:p=>{session.playback=p;},get:()=>({pattern:clone(pattern),draft:draft.slice(),partner:partner.slice(),pending:pending?.slice(),playing,bpm,nextStep,nextTime,queue:queue.slice(),sources:activeSources.size})}; return { setVisible };`);
 code=code.replace('function playInstrument(id,time){','function playInstrument(id,time){auditInstruments.push({id,time});');
 class Element {
  constructor(){this.children=[];this.listeners={};this.attrs={};this.dataset={};this.style={setProperty(){}};this.classList={add(){},remove(){}};this.value='';this.checked=false;this.hidden=false;this.disabled=false;}
@@ -25,9 +29,9 @@ function setup({begin=0,audioOrigin=0,latency=0,perfOrigin=0}={}){
  class Audio {constructor(){this.state='running';this.sampleRate=48000;this.destination={};}get currentTime(){return clock-audioOrigin;}get outputLatency(){return latency;}getOutputTimestamp(){return {contextTime:clock-audioOrigin-latency,performanceTime:clock*1000+perfOrigin};}async resume(){}createGain(){return node('gain');}createBuffer(n,length){return{getChannelData(){return new Float32Array(length);}};}createOscillator(){return node('oscillator');}createBufferSource(){return node('noise');}createBiquadFilter(){return node('filter');}}
  const document={getElementById:el,createElement:()=>new Element(),listeners:{},addEventListener(k,v){this.listeners[k]=v;},hidden:false};
  const window={AudioContext:Audio,addEventListener(){}};
- const ctx={window,document,performance:{now:()=>clock*1000+perfOrigin},epoch,perfOrigin,sessionAge:()=>contactAge,atob,auditEvents:events,auditInstruments:instruments,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},setInterval:()=>1,clearInterval(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},console,Math,Array,Set,Number,JSON,Error};
- vm.runInNewContext(code,ctx);const h=window.testHooks;
- return{el,h,events,instruments,sources,document,store,contactAge:n=>contactAge=n,async click(id){await el(id).fire('click');},advance(seconds){const end=clock+seconds;while(clock<end-1e-8){clock=Math.min(end,clock+.005);h.scheduler();h.animate();}},async tempo(n){el('tempo').value=String(n);await el('tempo').fire('input');},async preset(p){el('preset').value=p;await el('preset').fire('change');},async local(r,s){await el('sequence').children[9+r*9+1+s].fire('click');}};
+ const ctx={...catalog,...samples,...timing,SharedSessionClient,window,document,performance:{now:()=>clock*1000+perfOrigin},epoch,perfOrigin,sessionAge:()=>contactAge,atob,auditEvents:events,auditInstruments:instruments,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},setInterval:()=>1,clearInterval(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},console,Math,Array,Set,Number,JSON,Error};
+ vm.runInNewContext(code + "\ncreateStudio();",ctx);const h=window.testHooks;
+ return{el,h,events,instruments,sources,document,store,contactAge:n=>contactAge=n,stall(seconds){clock+=seconds;},async click(id){await el(id).fire('click');},advance(seconds){const end=clock+seconds;while(clock<end-1e-8){clock=Math.min(end,clock+.005);h.scheduler();h.animate();}},async tempo(n){el('tempo').value=String(n);await el('tempo').fire('input');},async preset(p){el('preset').value=p;await el('preset').fire('change');},async local(r,s){await el('sequence').children[9+r*9+1+s].fire('click');}};
 }
 
 const seed={pattern:[[1,0,0,0,1,0,0,0],[0,0,1,0,0,0,1,0]],partner:[1,0,1,0,1,0,1,0],bpm:120};
@@ -101,4 +105,31 @@ test('default Drums retains its original oscillator/noise voices after switching
  a.el('sound-set').value='wood';await a.el('sound-set').fire('change');a.advance(3);
  a.el('sound-set').value='drums';await a.el('sound-set').fire('change');a.advance(3);
  assert.ok(a.instruments.slice(-2).every(x=>['kick','snare'].includes(x.id)));
+});
+
+
+test('hiding the tab while Play is starting cancels playback until the next press', async () => {
+ const a = setup();
+ const starting = a.click('play');
+ a.document.hidden = true;
+ a.document.listeners.visibilitychange();
+ await starting;
+ assert.equal(a.h.get().playing, false);
+ assert.equal(a.sources.length, 0);
+ assert.equal(a.el('play').disabled, false);
+ a.document.hidden = false;
+ await a.click('play');
+ assert.equal(a.h.get().playing, true);
+});
+
+test('a delayed solo scheduler skips past notes and keeps the next beat on time', async () => {
+ const a = setup();
+ await a.click('play');
+ const before = a.sources.length;
+ a.stall(10.02);
+ a.h.scheduler();
+ const resumed = a.sources.slice(before);
+ assert.equal(resumed.length, 1);
+ assert.equal(resumed[0].kind, 'oscillator');
+ assert.ok(Math.abs(resumed[0].time - 10.05) < 1e-8);
 });

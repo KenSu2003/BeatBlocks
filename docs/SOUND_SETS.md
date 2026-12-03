@@ -21,7 +21,7 @@ The original browser kick/snare synthesis is unchanged. The four new sounds use 
    MONITOR=0 ./sound/flash.sh reed_bridge
    ```
    Requires `arduino-cli` on PATH and the ESP32 core. Verified with core **3.3.2** and the existing ESP32-S3 N8R8 board settings in the script.
-2. Run `./sound/reed_sim/serve.sh`; open **http://127.0.0.1:8765** in Chrome/Edge.
+2. Run `./sound/reed_sim/serve.sh`; open **http://127.0.0.1:8765/?view=board** in Chrome/Edge.
 3. Click **Connect ESP32** and choose the board. The selector enables when the board reports its set.
 4. Choose a set. **Queued** means it will change at the next eight-step loop; **Active** confirms the board applied it.
 

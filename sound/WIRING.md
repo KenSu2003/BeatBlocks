@@ -24,19 +24,19 @@ If turning the knob makes tempo go the wrong way, swap the two outer wires.
 
 ## Playhead LEDs (used by `reed_bridge`)
 
-Step order: **21 → 47 → 48 → 45 → 38 → 39 → 40 → 41**  
+Step order from left to right: **41 → 40 → 39 → 38 → 45 → 48 → 47 → 21**
 Each LED: GPIO → resistor → LED → GND. See `lighting/WIRING.md`.
 
 ## Flash sketches
 
 ```bash
-./sound/flash.sh reed_bridge     # play patterns sent from reed_sim UI
+./sound/flash.sh reed_bridge     # play and record the physical board
 ./sound/flash.sh                 # pattern_test (default): hard-coded arrays
 ./sound/flash.sh drum_samples    # alternating kick/snare hits
 ./sound/flash.sh i2s_tone_test   # original 440 Hz beep
 ```
 
-Reed-switch simulator (browser → USB → ESP32 speaker):
+Run the performance recorder locally. The board sends its performance to the hosted room over Wi-Fi.
 
 ```bash
 MONITOR=0 ./sound/flash.sh reed_bridge

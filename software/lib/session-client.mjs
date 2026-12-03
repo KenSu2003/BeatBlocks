@@ -41,7 +41,10 @@ export class SharedSessionClient {
   if(!this.canonical||this.closed||this.fatal)return false;
   if(this.queue.length>=256){this.status('Reconnect to send your waiting changes.');return false;}
   this.queue.push({type:'edit',clientId:this.clientId,seq:++this.seq,changes:JSON.parse(JSON.stringify(changes))});
-  this.emit();this.online?this.connectedStatus():this.status('Reconnecting · '+this.queue.length+(this.queue.length===1?' change waiting…':' changes waiting…'));this.flush();return true;
+  this.emit();
+  if(this.online)this.connectedStatus();
+  else this.status('Reconnecting · '+this.queue.length+(this.queue.length===1?' change waiting…':' changes waiting…'));
+  this.flush();return true;
  }
  async flush(){
   if(this.sending||this.closed||this.fatal)return;

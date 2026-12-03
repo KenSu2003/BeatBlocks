@@ -1,0 +1,23 @@
+.challenge { color:#eef4ec; padding:clamp(.8rem,3.5vw,2rem); background:#222822; border:1px solid #454e42; border-radius:16px; }
+.challenge h1 { font:650 clamp(1.7rem,5vw,2.6rem)/1.05 'Barlow',system-ui,sans-serif; margin:0 0 .65rem; letter-spacing:-.04em; }
+.challenge p { margin-bottom:1rem; color:#c1cabf; }
+.match-stats { display:flex; gap:clamp(.9rem,5vw,3rem); margin:1rem 0; }
+.match-stats dt { font-size:.78rem; color:#bac5b8; }
+.match-stats dd { margin:.1rem 0; font-size:1.4rem; font-variant-numeric:tabular-nums; }
+.match-board { display:grid; grid-template-columns:3.4rem repeat(8,minmax(0,1fr)); align-items:center; gap:clamp(2px,.8vw,7px); }
+.match-board > strong, .match-board > small { font-size:clamp(.68rem,2.4vw,.82rem); }
+.match-board > small { text-align:center; color:#c1cabf; }
+.match-cell { display:grid; place-items:center; aspect-ratio:1; border:1px solid #4b534a; border-radius:6px; color:#a5afa2; background:#191e19; font:bold clamp(1rem,4vw,1.7rem)/1 system-ui,sans-serif; }
+.match-cell[data-state="target"] { background:#353c23; border:2px dashed #bbd77c; color:#d7f39b; }
+.match-cell[data-state="matched"], .match-cell[data-state="occupied"] { background:#a9d879; border:1px solid #c6f79d; color:#162708; }
+.match-cell[data-state="extra"] { background:#50332c; color:#ffc2a9; border-color:#e29171; }
+.match-key { padding-top:.7rem; font-size:.83rem; }
+.match-clock { display:flex; align-items:center; gap:1rem; margin:1rem 0; }
+.match-clock progress { flex:1; min-width:0; accent-color:#a9d879; }
+.match-clock span { font-size:.85rem; font-variant-numeric:tabular-nums; }
+#match-status { min-height:1.45em; }
+@media (max-width: 480px) {
+  .match-board { grid-template-columns:2.6rem repeat(8,minmax(0,1fr)); }
+  .row { grid-template-columns:3.5rem repeat(8,minmax(0,1fr)); gap:.2rem; }
+  .cell { min-width:0; padding:0; }
+}

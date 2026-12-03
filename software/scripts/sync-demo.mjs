@@ -1,10 +1,14 @@
-import {readFileSync,writeFileSync} from 'node:fs';
-const path=new URL('../public/index.html',import.meta.url);
-const catalog=readFileSync(new URL('../lib/sound-catalog.mjs',import.meta.url),'utf8').replaceAll('export ','');
-const timing=readFileSync(new URL('../lib/timing.mjs',import.meta.url),'utf8').replace(/^import .*?;\n/,'').replaceAll('export ','');
-const samples=readFileSync(new URL('../lib/sound-samples.mjs',import.meta.url),'utf8').replaceAll('export ','');
-const client=catalog+'\n'+samples+'\n'+timing+'\n'+readFileSync(new URL('../lib/session-client.mjs',import.meta.url),'utf8').replace(/^import .*?;\n/,'').replace('export class','class');
-const html=readFileSync(path,'utf8').replace(/\/\/ shared-client:start[\s\S]*?\/\/ shared-client:end/,'// shared-client:start\n'+client+'// shared-client:end');
-writeFileSync(path,html);
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 
-writeFileSync(new URL('../../sound/reed_sim/sound-catalog.mjs',import.meta.url),'// Generated from software/lib/sound-catalog.mjs\n'+readFileSync(new URL('../lib/sound-catalog.mjs',import.meta.url),'utf8'));
+const root = new URL('../web/', import.meta.url);
+const [shell, styles, boardStyles, songStyles, bundle] = await Promise.all([
+  readFile(new URL('shell.html', root),'utf8'),
+  readFile(new URL('recorder/recorder.css',root),'utf8'),
+  readFile(new URL('recorder/board.css',root),'utf8'),
+  readFile(new URL('game/song.css',root),'utf8'),
+  build({entryPoints:[fileURLToPath(new URL('main.mjs',root))],bundle:true,write:false,format:'iife',target:'es2022',charset:'utf8',absWorkingDir:fileURLToPath(root)})
+]);
+const script=bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
+await writeFile(new URL('../public/index.html',import.meta.url),shell.replace('{{styles}}',()=>[styles,boardStyles,songStyles].join('\n')).replace('{{script}}',()=>script));

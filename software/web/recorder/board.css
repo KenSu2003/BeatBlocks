@@ -1,0 +1,136 @@
+.instrument {
+  --board: #292e30;
+  --slot: #202526;
+  --block: #f1ece0;
+  background: var(--board);
+  color: var(--block);
+  border-radius: 18px;
+  padding: 25px 30px 26px;
+  box-shadow: 0 14px 30px #23262225, 0 7px 0 #8b6e4d;
+}
+
+.instrument-head { margin-bottom: 22px; }
+.instrument-head h2 { font-size: 1.08rem; }
+#status { color: #d3d8d6; font-size: .875rem; }
+#status[data-state="recording"] { color: #ffb69a; }
+#status[data-state="recording"]::before { content: '●'; margin-right: .4rem; }
+
+.sequence {
+  display: grid;
+  grid-template-columns: 76px repeat(8, minmax(0, 1fr));
+  gap: 17px clamp(7px, 1.1vw, 16px);
+  align-items: center;
+}
+.step-title, .step-number { color: #c0c8c7; font-size: .8rem; }
+.step-number { display: grid; justify-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+.led { width: 8px; height: 8px; border-radius: 50%; background: #525b59; }
+.step-number.current { color: #f8d58a; }
+.step-number.current .led { background: #f8d58a; box-shadow: 0 0 6px #f8d58a66; }
+.track-label { display: grid; gap: 1px; font-size: .9rem; font-weight: 650; }
+.track-label.top { color: #92c8da; }
+.track-label.bottom { color: #f1ad82; }
+.track-hint { font-size: .77rem; font-weight: 400; color: #b8c1bf; }
+
+.slot {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--slot);
+  box-shadow: inset 0 3px 6px #0005;
+}
+.slot::before, .slot::after {
+  content: '';
+  position: absolute;
+  background: #85908b;
+  border-radius: 1px;
+}
+.slot::before { width: 14px; height: 2px; }
+.slot::after { width: 2px; height: 14px; }
+.slot[data-on="true"]::before, .slot[data-on="true"]::after { opacity: 0; }
+.slot.current { outline: 2px solid #e4c78a; outline-offset: 3px; }
+
+.token {
+  position: absolute;
+  inset: 3px 3px 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--block);
+  box-shadow: 0 5px 0 #b0a48e, 0 7px 7px #0004;
+  visibility: hidden;
+  transform: translateY(4px) scale(.94);
+  transition: transform 90ms cubic-bezier(.16, 1, .3, 1);
+}
+.slot[data-on="true"] .token { visibility: visible; transform: none; }
+.token-mark {
+  width: 44%;
+  height: 44%;
+  border: clamp(3px, .65vw, 8px) solid #2b687a;
+  border-radius: 50%;
+}
+.bottom .token-mark {
+  position: relative;
+  height: 30%;
+  border: 0;
+  border-block: clamp(2px, .45vw, 5px) solid #9f522b;
+  border-radius: 0;
+}
+.bottom .token-mark::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: clamp(2px, .35vw, 4px);
+  background: #9f522b;
+  transform: translateY(-50%);
+}
+.slot.hit .token { animation: strike 140ms ease-out; }
+@keyframes strike {
+  from { transform: translateY(3px) scale(.98); box-shadow: 0 2px 0 #b0a48e, 0 3px 5px #0003; }
+  to { transform: none; }
+}
+
+.readouts { border-top: 1px solid #515958; margin-top: 25px; padding-top: 22px; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.tempo-control { display: flex; gap: 14px; align-items: center; }
+.tempo-fields { display: grid; }
+.tempo-fields > span { color: #d1d7d5; font-size: .8rem; }
+.tempo-dial { position: relative; width: 45px; height: 45px; border-radius: 50%; background: #dcd9d0; box-shadow: 0 3px 6px #0005; }
+.tempo-dial.known { transform: rotate(var(--angle)); }
+.tempo-dial.known::before {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 27%;
+  top: 11%;
+  left: calc(50% - 1.5px);
+  border-radius: 2px;
+  background: #30393b;
+}
+#playhead { margin-left: auto; }
+#elapsed:empty { display: none; }
+
+@media (max-width: 700px) {
+  .instrument { padding: 20px 16px; border-radius: 13px; }
+  .instrument-head { margin-bottom: 17px; }
+  .sequence { grid-template-columns: 58px repeat(8, minmax(0, 1fr)); gap: 12px 7px; }
+  .track-label { font-size: .75rem; overflow-wrap: anywhere; }
+  .track-hint { display: none; }
+  .slot { border-radius: 5px; }
+  .slot.current { outline-offset: 1px; }
+  .token { inset: 2px 2px 5px; border-radius: 3px; }
+  .tempo-dial { width: 36px; height: 36px; }
+  .readouts { margin-top: 20px; padding-top: 17px; }
+}
+@media (max-width: 430px) {
+  .instrument { padding: 18px 10px; }
+  .sequence { grid-template-columns: 46px repeat(8, minmax(0, 1fr)); column-gap: 4px; }
+  .slot::before { width: 9px; }
+  .slot::after { height: 9px; }
+  .tempo-control { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .token { transition: none; }
+  .slot.hit .token { animation: none; }
+}

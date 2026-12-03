@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BeatBlocks full bench run: flash reed_bridge (audio + playhead), serve reed_sim UI.
+# BeatBlocks full bench run: flash reed_bridge (audio + playhead), serve the BeatBlocks website.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -13,8 +13,8 @@ echo "==> Flashing sound/reed_bridge (speaker + playhead LEDs + tempo pot)..."
 MONITOR=0 "$ROOT/sound/flash.sh" reed_bridge
 
 echo
-echo "==> Starting reed_sim UI on http://127.0.0.1:8765"
-echo "    Chrome/Edge → Connect ESP32 → click kick/snare cells"
+echo "==> Starting the BeatBlocks recorder on http://127.0.0.1:8765/"
+echo "    Open your board room, or choose Connect board and select the ESP32."
 echo "    Close this with Ctrl-C when done."
 echo
 

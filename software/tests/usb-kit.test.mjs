@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {KitControl} from '../../sound/reed_sim/kit-control.mjs';
+import {KitControl} from '../web/board/kit-control.mjs';
 test('USB set selection waits for active acknowledgement and ignores unrelated reed logs',()=>{
  const kit=new KitControl();assert.equal(kit.active,'drums');assert.equal(kit.supported,false);
  kit.receive('KIT:drums');assert.equal(kit.supported,true);

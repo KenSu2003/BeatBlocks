@@ -1,4 +1,4 @@
-import {isSoundSet} from './sound-catalog.mjs';
+import {isSoundSet} from '../../lib/sound-catalog.mjs';
 export class KitControl {
  active='drums';pending=null;supported=false;
  command(id){

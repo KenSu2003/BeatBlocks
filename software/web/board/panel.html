@@ -1,0 +1,26 @@
+<section id="sequencer-panel" aria-label="Sequencer">
+    <h1>USB Board</h1>
+    <p>Click slots to play notes on the board. Physical magnets and selected slots play together.</p>
+    <details id="wifi-settings">
+      <summary>Pair with a Studio room over Wi-Fi</summary>
+      <p>Create a session in Studio, then return here. The ESP32 sends its two magnet rows and knob tempo to that room and plays the partner’s hi-hat.</p>
+      <form id="wifi-form">
+        <label>Studio invite <input type="text" id="wifi-invite" placeholder="Paste the Studio invite link" required autocomplete="off" spellcheck="false"></label>
+        <label>Wi-Fi network <input type="text" id="wifi-ssid" placeholder="Use the board’s saved Wi-Fi" maxlength="32" autocomplete="off"></label>
+        <label>Wi-Fi password <input type="password" id="wifi-password" autocomplete="off"></label>
+        <small>Leave the network fields empty to use saved Wi-Fi. New credentials go directly to the ESP32 over USB.</small>
+        <div><button type="submit" id="wifi-pair" disabled>Pair board</button> <button type="button" id="wifi-off" disabled>Unpair board</button></div>
+        <output id="wifi-state" role="status">Connect the ESP32 with Wi-Fi firmware to pair it.</output>
+      </form>
+    </details>
+    <div class="bar"><button id="usb-clear" type="button">Clear</button></div>
+    <div class="kit"><label for="usb-sound-set">Sound set</label><select id="usb-sound-set" disabled><option value="drums">Drums</option><option value="percussion">Percussion</option><option value="wood">Wood</option></select></div>
+    <div id="kit-status" class="status" role="status">Connect to read the board's sound set.</div>
+    <div class="row" id="kick-row">
+      <div class="label" id="top-label">Kick</div>
+    </div>
+    <div class="row" id="snare-row">
+      <div class="label" id="bottom-label">Snare</div>
+    </div>
+
+    </section>

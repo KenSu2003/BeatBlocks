@@ -1,0 +1,1 @@
+ALTER TABLE `capture_boards` ADD `kit` integer;

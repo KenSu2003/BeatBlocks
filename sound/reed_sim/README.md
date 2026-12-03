@@ -1,35 +1,12 @@
-# Reed-switch simulator → ESP32 speaker
+# BeatBlocks recorder on the bench
 
-Fake the magnetic block grid in the browser. The ESP32 plays the selected sound set on the real amp: Drums (kick/snare), Percussion (tom/clap), or Wood (woodblock/claves).
+This directory serves the same recorder interface as the published site. From the repository root:
 
-## 1. Flash the bridge firmware
-
-```bash
-# Stop any serial monitor first (Ctrl-C)
+```sh
 MONITOR=0 ./sound/flash.sh reed_bridge
-```
-
-## 2. Open the UI (Chrome or Edge)
-
-```bash
 ./sound/reed_sim/serve.sh
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765) → **Connect ESP32** → click kick/snare slots.
+Open [the local recorder](http://127.0.0.1:8765/) in desktop Chrome or Edge. Choose **Connect board** to open the ESP32's room and configure Wi-Fi if needed. A take starts on the first physical placement and ends on the last removal. **Replay** plays the saved performance through the laptop and animates both rows.
 
-Tempo still comes from the Bourns pot on GPIO 14.
-
-## Serial protocol
-
-```
-P:1,0,0,0,1,0,0,0;0,0,1,0,0,0,1,0
-K:1,0,1,0,1,0,1,0
-S:0,1,0,1,0,1,0,1
-Q
-```
-
-Patterns apply at the next step. Sound sets apply at the next eight-step loop. Use the **Sound set** selector after connecting; the active/queued label follows the board’s acknowledgements.
-
-Commands: `KIT:drums`, `KIT:percussion`, `KIT:wood`. `Q` reports the active set. Click **Clear** to remove the page’s example pattern and hear physical blocks alone.
-
-See [sound-set setup and bench checks](../../docs/SOUND_SETS.md).
+The recorder and published version share the same room database. See [recorder setup](../../software/README.md) for pairing and local backend development.

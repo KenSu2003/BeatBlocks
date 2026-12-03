@@ -1,46 +1,58 @@
-# BeatBlocks
+# BeatBlocks performance recorder
 
-Live demo: https://hitianji.github.io/beatblocks-demo/
+Open your board’s room link, or choose **Connect board** on the [recorder website](https://beatblocks-studio.netlify.app/). Desktop Chrome or Edge can read the room from a connected ESP32 over USB. For a new board, use the connection form to pair it and set up its Wi-Fi. After setup the ESP32 sends readings directly to the website. The browser remembers the last room you opened.
 
-Click **Create session**, copy the invitation link, and open it on another device. Both people can edit the kick, snare, hi-hat, and tempo. Press **Play** whenever you join: playback follows the session's current position. Session changes save automatically; **Save local copy** keeps a separate browser-local copy.
+## Recording a take
 
-## Sound sets
+The live board follows the blocks, LEDs and physical tempo as soon as its Wi-Fi room is online. Choose **Start recording** with any arrangement, including an empty board. The ESP32 timestamps block moves, steps, sound-bank changes and drum hits from then until **Stop & save**. Removing all blocks leaves the recording running through the silence.
 
-Choose **Drums**, **Percussion**, or **Wood** above the board. The selected set is saved with local/shared beats and changes at a loop boundary during playback. The original Drums sounds remain unchanged. See [board setup and verification](../docs/SOUND_SETS.md) for the USB selector and bench checks.
+Choose **Replay** beside a saved take. Drag **Playback position** to seek through its recorded board movements and instrument audio. The live board above it continues to show the physical instrument. **Delete** removes the selected take from the room after confirmation.
+
+Under **Row sounds**, choose an instrument for each row and select **Apply**. The ESP32 changes both sounds at the next loop start after receiving the request. Each row can play Kick, Snare, Tom, Clap, Woodblock, Claves, Piano, Electric bass, Plucked guitar, Shaker, Bell, Guzheng (古筝), Pipa (琵琶), Erhu (二胡), Dizi (笛子), or Bianzhong (编钟). The pitched instruments play a fixed note. A recording preserves instrument changes, and replay follows them when you seek. Independent row sounds require the updated board firmware.
+
+Choose **Rename & comment** beside a saved take to give it a name or add comments for others in the room. Clearing the name restores its original time-based label. Names and comments are available even when the board is offline.
+
+The connection button reports local USB cable status. On this Mac the BeatBlocks USB helper observes device attachment in macOS. To install it with the board connected, run `bash mac-usb/install.sh` from `software/` after building the page. Open the room through the local recorder in Safari if the hosted page cannot access the helper. The USB connection and the board’s Wi-Fi room can have different states.
+
+The backend stores takes in the room’s D1 database. A recording already started continues when the website closes. Open the room again to stop it. The board buffers unacknowledged events in memory through a Wi-Fi outage and retries them. Power loss discards events still in board RAM. If the buffer fills, the recorder reports the loss and excludes incomplete takes from the library. A firmware reset in the middle of a take also leaves it incomplete.
+
+## Song Challenge
+
+Choose **Song Challenge** in your board room and have four blocks ready. The first pattern uses three blocks. Through pattern four, two blocks can stay in place and one moves to a new slot. Later patterns can introduce a fourth block or ask you to move two. The recorder’s live simulator shows the actual blocks, both rows, the tempo dial and all eight LEDs. Gold dashed outlines mark the requested slots, a check marks a correct placement, and a cross marks an extra block to lift. The sealed board’s bottom slot 6 is excluded from targets and scoring because its sensor is unreliable.
+
+Each arrangement gets a full sweep from LED 1 through LED 8. The board samples the tempo knob at the start of each sweep. A freshly placed block in a requested slot makes a soft woodblock click. Completing both rows queues a 编钟 (bianzhong) accent on the next beat of the melody. The next arrangement appears and the sweep starts again at LED 1. An incomplete arrangement at the end of the sweep costs one heart. The simulator briefly lists the slots that were missing or extra when the sweep ended. The third miss stays visible beside the final score and silences the board immediately. Returning from a network or viewer interruption gives the player a fresh sweep while the music continues.
+
+Choose a **Song** before starting. *Golden Hour* follows the supplied piano score by shawnshawnshawn (JVKE, measures 36–71). *茉莉花 · Jasmine Flower* follows measures 1–16 of Orson Yang’s violin and piano arrangement at 60 BPM. The board plays the upper line of the three-measure piano introduction, then the violin melody. The 64-second excerpt repeats while the game is running. Use **Melody instrument** before or during play to change its sound while the board keeps its place in the score.
+
+*We Will Rock You* (Queen) plays the supplied *Drum Exercise* on kick, snare and hi-hat. Each of the five four-bar exercises repeats once, for 40 played bars across measures 1–20. The arrangement uses about 82 BPM to fit the two-minute game. The sheet gives no tempo marking. The kit is fixed, and the tempo knob controls the LED sweep. This song requires board firmware that advertises track 2.
+
+*Theme from Ant-Man* by Christopher Beck follows the oboe part in Michael Brown’s arrangement. Measures 17–34 alternate between 4/4 and 3/4 at about 129 BPM and repeat during the run. Choose any of the nine sounds under **Melody instrument** before or during play. This song requires board firmware that advertises track 3 or higher.
+
+*Wakanda* by Ludwig Göransson plays both staves of the supplied 17-measure piano score in 4/4 at the printed 112 BPM. The final bass chord lasts one bar before the opening returns. The selected instrument plays the chords and bass together. The tempo knob controls the block-placement sweep. This score requires board firmware that advertises track 4 or higher.
+
+*Avengers: Endgame Main Theme* by Alan Silvestri plays measures 1–27 of Toms Mucenieks’ piano arrangement. The opening figure starts at 116 BPM, slows to 112 BPM in measure 9, and reaches 92 BPM in measure 13. Both staves repeat from the opening during the challenge. Choose any of the nine melody instruments. The board must advertise track 5 or higher.
+
+Each run lasts up to two minutes, measured by the ESP32 from the start of the three-second count-in. The **Game** clock keeps counting during a pause or reconnection. At 0:00 the board freezes the score and silences the melody, even mid-phrase. Losing the third heart ends a run early. Choose **Play again** for a fresh two minutes or **Recorder** to resume free play.
+
+## Hosting
+
+The Netlify frontend serves `software/public/index.html`. Run `node scripts/sync-demo.mjs` from `software/` to rebuild it from `web/` and `lib/`. The ESP32 and frontend use the same hosted room API and D1 database. Server endpoints live in `app/api/sessions/`, and the schema migrations live in `drizzle/`.
+
+The short-link launcher is a separate Netlify site. Its production redirect uses the following `_redirects` rule, with `ROOM_ID` replaced during deployment by the room's 64-character ID. The launcher also keeps the previous invite path as a redirect to the same destination.
+
+```text
+/ https://beatblocks-studio.netlify.app/?track=0&view=game#room=ROOM_ID 302!
+```
 
 ## Development
 
-Requires **Node.js 22.13 or newer** and npm. From the repository root:
+From `software/`, run `npm run install:ci`, `npm run build`, then initialize local D1 before starting the server:
 
 ```sh
-cd software
-npm run install:ci
-npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --config dist/server/wrangler.json --local --persist-to .wrangler/state --file drizzle/0000_premium_madame_web.sql
+for migration in drizzle/0*.sql; do
+  node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --config dist/server/wrangler.json --local --persist-to .wrangler/state --file "$migration"
+done
 npm start
 ```
 
-Open the local URL printed by Wrangler (normally `http://127.0.0.1:8787`). Run the SQL command once for a new local database. This runs the frontend and shared-session API together, using local Cloudflare D1 storage; no Cloudflare sign-in is needed for local testing. Two browser windows at the same address can join a session through its invitation link.
-
-```sh
-node --test tests/*.test.mjs
-```
-
-- Frontend: `public/index.html`, a standalone HTML/CSS/JS file.
-- Network client: `lib/session-client.mjs`; shared clock and timeline: `lib/timing.mjs`. Run `node scripts/sync-demo.mjs` to embed updates into the HTML.
-- API: `lib/sessions.mjs`, exposed by `app/api/sessions` route handlers.
-- Database: D1 schema in `db/schema.ts`; immutable migrations in `drizzle/`.
-- `node --test tests/*.test.mjs` checks concurrent edits, retries, persistence, input validation, CORS, late playback starts, output latency mapping, tempo changes, and reconnects.
-- `npm run dev` provides the Vite development preview. The build/start commands above are the reproducible local setup.
-
-GitHub Pages serves only `index.html` and its README. The Sites deployment supplies the API and a mirrored demo. No server credentials are included in the frontend.
-
-The existing live demo uses `https://beatblocks-playground.homerclare.chatgpt.site` for its session API. A new deployment needs a Cloudflare D1 database bound as `DB`, the included SQL migration, and an API endpoint. If serving the frontend on a separate origin, update `API_BASE` in `public/index.html` and the allowed origins in `lib/sessions.mjs`. Uploading this folder to GitHub does not deploy that backend.
-
-## Session behavior
-
-A 256-bit invitation token grants read/write access. No room listing or accounts. GET requests fetch authoritative state; POST edits contain absolute cell values, client sequence numbers and a batch of changes. Compare-and-swap retries preserve concurrent edits to different cells. For the same cell, the last server-accepted change wins. Sequence receipts prevent retried operations from replaying over newer changes. A browser queues unacknowledged edits until reconnect; reloading with pending edits prompts before discarding them. Leaving a session keeps the current beat for solo play.
-
-The server supplies one continuous musical timeline. Play joins its current position; Stop, volume, and hi-hat mute affect only the current device. Notes and tempo activate together at a server-selected loop boundary at least 1.8 seconds after acceptance. Optimistic edits update the controls immediately; audio uses the committed timeline. Clients estimate server time using monotonic clocks and minimum-delay timestamp samples, refreshed while polling. Web Audio schedules notes ahead and compensates for browser-reported output timing. Network asymmetry and unreported speaker/Bluetooth delay still affect acoustic alignment.
-
-After four seconds without room updates, playback waits for reconnection and rejoins the current position. A hidden tab stops playback; returning users press Play to rejoin. Heartbeats run every 10 seconds; presence expires after 35 seconds. Rooms persist in D1. Rate limits allow 50 session creations per IP/day and 600 edit requests per room/minute. Sessions accept up to 256 distinct client instances; a reload creates a new client instance.
+Apply each migration once to a new local database. Run `node --test tests/*.test.mjs` for backend and browser logic. From the project root, `bash sound/tests/run.sh` checks the firmware logic and audio mixer. The firmware is in `sound/reed_bridge/`. The website entry point is `web/main.mjs`.

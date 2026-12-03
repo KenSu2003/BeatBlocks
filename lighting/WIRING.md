@@ -8,16 +8,16 @@ Each LED: **GPIO → 220 Ω–1 kΩ resistor → LED anode → LED cathode → G
 
 | Step | ESP32 GPIO |
 |------|------------|
-| 0 | 21 |
-| 1 | 47 |
-| 2 | 48 |
-| 3 | 45 |
-| 4 | 38 |
-| 5 | 39 |
-| 6 | 40 |
-| 7 | 41 |
+| 0 | 41 |
+| 1 | 40 |
+| 2 | 39 |
+| 3 | 38 |
+| 4 | 45 |
+| 5 | 48 |
+| 6 | 47 |
+| 7 | 21 |
 
-Chase order: **21 → 47 → 48 → 45 → 38 → 39 → 40 → 41**
+Chase order from left to right: **41 → 40 → 39 → 38 → 45 → 48 → 47 → 21**
 
 Pins already used by sound (do not reuse):
 
