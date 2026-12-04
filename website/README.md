@@ -1,6 +1,8 @@
 # BeatBlocks performance recorder
 
-Open the [BeatBlocks demo room](https://is.gd/BeatBlocks) to visit the team’s board and recordings. To use another board, open its room link or use the connection button on the [recorder website](https://beatblocks-studio.netlify.app/). Desktop Chrome or Edge can read the room from a connected ESP32 over USB. For a new board, use the connection form to pair it and set up its Wi-Fi. After setup the ESP32 sends readings directly to the website. The browser remembers the last room you opened.
+Open the [BeatBlocks demo room](https://is.gd/BeatBlocks) to visit the team’s board and recordings. To use another board, open its room link or use the connection button on the [recorder website](https://beatblocks-studio.netlify.app/). The browser remembers the last room you opened.
+
+**Pair a new board.** Use the [`website` branch’s recorder and game firmware](https://github.com/KenSu2003/BeatBlocks/tree/website/sound/reed_bridge). From the root of a checkout of that branch, flash it with `MONITOR=0 ./sound/flash.sh reed_bridge`, then use the connection form in desktop Chrome or Edge to pair the ESP32 over USB and set up its Wi-Fi. After setup, the ESP32 can send readings directly to the room over Wi-Fi.
 
 ## Recording a take
 
@@ -48,7 +50,7 @@ The short-link launcher is a separate Netlify site. Its production redirect uses
 
 ## Development
 
-From `website/`, run `npm run install:ci`, `npm run build`, then initialize local D1 before starting the server:
+From `website/`, use Node.js 22.13.0 or newer. Run `npm run install:ci` and `npm run build`, then initialize a fresh local D1 database before starting the server.
 
 ```sh
 for migration in drizzle/0*.sql; do
@@ -57,4 +59,11 @@ done
 npm start
 ```
 
-Apply each migration once to a new local database. Run `node --test tests/*.test.mjs` for backend and browser logic. The bench firmware is in `firmware/sound/reed_bridge/`. The website entry point is `web/main.mjs`.
+Open the URL printed by Wrangler (normally `http://127.0.0.1:8787`). A fresh local database starts with no rooms or recordings. Apply each migration once. The website entry point is `web/main.mjs`.
+
+To run the website tests from `website/` on a fresh `development` checkout, generate the instrument headers first. The sample test compares their audio data with the samples used for browser replay.
+
+```sh
+node scripts/generate-sound-sets.mjs
+node --test tests/*.test.mjs
+```
