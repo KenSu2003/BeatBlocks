@@ -1,6 +1,6 @@
 # BeatBlocks
 
-Two board programs live in `firmware/`. The recorder site lives in `website/`.
+Two board programs live in `firmware/`. The recorder site lives in `website/`. Pin numbers are in [WIRING.md](WIRING.md).
 
 ## Recorder and Song Challenge
 
