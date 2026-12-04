@@ -1,7 +1,7 @@
 // Keep the original drum recordings and synthesize the remaining one-shots offline.
 import {INSTRUMENTS,SOUND_SETS} from "../lib/sound-catalog.mjs";
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
-const firmware=new URL('../../firmware/sound/reed_bridge/',import.meta.url);
+const firmware=new URL('../../firmware/sound/recorder/',import.meta.url);
 const rate=44100;
 function readDrum(id){
  const source=readFileSync(new URL(id+'_pcm.h',firmware),'utf8');

@@ -15,7 +15,7 @@ test('permanent IDs play the same named PCM on both targets', () => {
     assert.ok(name && hint);
     const bytes = Buffer.from(SOUND_PCM[key], 'base64');
     const prefix = ['kick','snare'].includes(key) ? '' : 'generated/';
-    const header = readFileSync(new URL('../../firmware/sound/reed_bridge/'+prefix+key+'_pcm.h',import.meta.url), 'utf8');
+    const header = readFileSync(new URL('../../firmware/sound/recorder/'+prefix+key+'_pcm.h',import.meta.url), 'utf8');
     const expected = header.match(/PROGMEM = \{([\s\S]*?)\};/)[1].match(/-?\d+/g).map(Number);
     assert.equal(bytes.length, expected.length*2, key);
     let energy=0;

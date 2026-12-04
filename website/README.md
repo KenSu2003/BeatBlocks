@@ -2,7 +2,7 @@
 
 Open the [BeatBlocks demo room](https://is.gd/BeatBlocks) to visit the team’s board and recordings. To use another board, open its room link or use the connection button on the [recorder website](https://beatblocks-studio.netlify.app/). The browser remembers the last room you opened.
 
-**Pair a new board.** Use the [`website` branch’s recorder and game firmware](https://github.com/KenSu2003/BeatBlocks/tree/website/sound/reed_bridge). From the root of a checkout of that branch, flash it with `MONITOR=0 ./sound/flash.sh reed_bridge`, then use the connection form in desktop Chrome or Edge to pair the ESP32 over USB and set up its Wi-Fi. After setup, the ESP32 can send readings directly to the room over Wi-Fi.
+**Pair a new board.** With the Arduino ESP32 board package installed and the ESP32-S3 connected, run `MONITOR=0 ./firmware/sound/flash.sh recorder` from the repository root. Open the connection form in desktop Chrome or Edge, choose the USB board and enter its Wi-Fi settings. The [board quickstart](../README.md#run-recorder-and-song-challenge-with-a-board) includes a command for running the website locally against the same hosted room.
 
 ## Recording a take
 
@@ -61,9 +61,10 @@ npm start
 
 Open the URL printed by Wrangler (normally `http://127.0.0.1:8787`). A fresh local database starts with no rooms or recordings. Apply each migration once. The website entry point is `web/main.mjs`.
 
-To run the website tests from `website/` on a fresh `development` checkout, generate the instrument headers first. The sample test compares their audio data with the samples used for browser replay.
+Run the website tests from `website/`. The sample test compares the checked-in firmware samples with the audio used for browser replay.
 
 ```sh
-node scripts/generate-sound-sets.mjs
 node --test tests/*.test.mjs
 ```
+
+Run `./firmware/sound/tests/run.sh` from the repository root for the recorder and game firmware checks (requires a C++17 compiler and Node.js). If you change the sound catalog or synthesis, regenerate the firmware and browser samples together with `node scripts/generate-sound-sets.mjs` from `website/`.

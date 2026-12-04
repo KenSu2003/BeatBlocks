@@ -1,6 +1,25 @@
 # BeatBlocks
 
-The ESP32 bench firmware is in `firmware/`. The Recorder and Song Challenge website is in [website/](website/README.md).
+The `development` branch contains the [ESP32-S3 Recorder and Song Challenge firmware](firmware/sound/recorder/) and its [website](website/README.md). Open the [team demo room](https://is.gd/BeatBlocks) to explore either tab or replay saved takes.
+
+## Run Recorder and Song Challenge with a board
+
+1. Check out `development`. Install Arduino CLI or the macOS Arduino IDE, plus the **esp32 by Espressif Systems** board package (tested with version 3.3.2).
+2. Connect the ESP32-S3 with a USB data cable, close any serial monitor, and run this from the repository root:
+
+   ```sh
+   MONITOR=0 ./firmware/sound/flash.sh recorder
+   ```
+
+3. Serve the included website with Python 3:
+
+   ```sh
+   python3 -m http.server 8765 --bind 127.0.0.1 --directory website/public
+   ```
+
+4. Open [the local website](http://127.0.0.1:8765/) in desktop Chrome or Edge. Open the connection settings and choose the USB board. A paired board opens its saved room. For a new board, enter a 2.4 GHz Wi-Fi network and save the settings. When Recorder shows **Ready**, place a block and choose **Start recording**, or switch to **Song Challenge**. The page uses the same online room service as the firmware.
+
+You can also pair the board on the [hosted website](https://beatblocks-studio.netlify.app/) and skip the Python server. To check the firmware build without a board, run `COMPILE_ONLY=1 ./firmware/sound/flash.sh recorder`.
 
 ## Upload the bench firmware
 
@@ -10,7 +29,7 @@ Plug in the ESP32-S3. From the repo root:
 ./firmware/sound/flash.sh reed_bridge
 ```
 
-That uploads the bench program for the reeds, playhead LEDs, tempo pot, and kick/snare audio. The serial monitor opens when the upload finishes. Press Ctrl-C to close it. For the firmware that pairs with the website, see [Run the website](#run-the-website).
+That uploads the bench program for the reeds, playhead LEDs, tempo pot, and kick/snare audio. The serial monitor opens when the upload finishes. Press Ctrl-C to close it. For recording and games, use the `recorder` sketch above.
 
 To upload without the monitor:
 
@@ -37,9 +56,7 @@ This flashes `reed_bridge` and serves a local click-grid:
 
 Open http://127.0.0.1:8765 in Chrome or Edge, then choose **Connect ESP32**. Leave the serial monitor closed so the page can use the port.
 
-## Run the website
-
-Open the [team demo room](https://is.gd/BeatBlocks) for Song Challenge and Recorder. Saved recordings can be replayed while the board is offline. To record a new take or play a challenge, the room needs an online ESP32 running the [recorder and game firmware on the `website` branch](https://github.com/KenSu2003/BeatBlocks/tree/website/sound/reed_bridge).
+## Run a local website and database for development
 
 To run a separate local copy, start at the repository root with Node.js 22.13.0 or newer.
 
