@@ -17,7 +17,7 @@ export function setupConnection({activeRoom,openRoom,createRoom}){
   if(onlineHost && state==='unknown' && roomOnline!==null){
    connect.dataset.usb=roomOnline?'connected':'disconnected';
    connect.textContent=roomOnline?'Board online':'Board offline';
-   connect.title='Wi-Fi status reported by the board. Open connection settings.';
+   connect.title='Board status is based on recent updates to this room. Open connection settings.';
    return;
   }
   connect.dataset.usb=state;
