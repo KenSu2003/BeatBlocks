@@ -1,0 +1,12 @@
+<section id="challenge" class="challenge" hidden aria-labelledby="match-title">
+      <h1 id="match-title">Magnet Match</h1>
+      <p>Arrange three magnets to match the grid before the eight beats run out. Turn the board’s tempo knob to set the pace for the next round.</p>
+      <dl class="match-stats"><div><dt>Round</dt><dd id="match-round"></dd></div><div><dt>Score</dt><dd id="match-score"></dd></div><div><dt>Board BPM</dt><dd id="match-bpm"></dd></div></dl>
+      <div id="match-board" class="match-board" role="group" aria-label="Physical board and target positions">
+        <span></span><small>1</small><small>2</small><small>3</small><small>4</small><small>5</small><small>6</small><small>7</small><small>8</small>
+      </div>
+      <p class="match-key">＋ Place a magnet &nbsp; ✓ Correct &nbsp; × Remove magnet</p>
+      <div class="match-clock"><progress id="match-progress" aria-label="Time remaining"></progress><span id="match-beats"></span></div>
+      <p id="match-status" role="status"></p>
+      <button type="button" class="primary" id="match-start" disabled>Start game</button>
+    </section>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f2eee6"><meta name="description" content="Record and replay your BeatBlocks performances, or match block patterns while the board plays music.">
+<title>BeatBlocks · Recorder and Song Challenge</title>
+<style>{{styles}}</style>
+</head>
+<body><main>
+<header><div class="brand"><i aria-hidden="true"><b></b><b></b><b></b></i>BeatBlocks</div><button id="connect" type="button">Connect board</button></header>
+<nav class="mode-switch" aria-label="BeatBlocks mode"><button type="button" id="show-recorder" aria-pressed="true" aria-controls="recorder-panel">Recorder</button><button type="button" id="show-song" aria-pressed="false" aria-controls="song-panel">Song Challenge</button></nav>
+<section id="song-panel" aria-labelledby="song-title" hidden>
+<div class="intro song-intro">
+<div><h1 id="song-title">Song Challenge</h1><p id="song-credit"></p></div>
+<div class="song-controls">
+<label for="song-track">Song<select id="song-track" aria-describedby="song-credit"></select></label>
+<label for="song-instrument" id="song-instrument-label">Melody instrument<select id="song-instrument" disabled></select></label>
+<button type="button" id="song-start" disabled>Start challenge</button><small id="song-instrument-status" role="status"></small>
+</div></div>
+<div id="song-board-mount"></div>
+</section>
+<section id="recorder-panel" aria-labelledby="title"><div class="intro"><h1 id="title">Performance recorder</h1><p>Watch the board live. Start a recording whenever you’re ready.</p></div>
+<div id="recorder-board-mount"><div id="live-instrument" class="instrument"><div class="instrument-head"><h2 id="board-title">Live board</h2><span id="status" role="status">Waiting for board</span></div>
+<div class="song-only song-cue-head"><div><p id="song-cue"></p><h2 id="song-goal" aria-live="polite">Get ready</h2><p id="song-targets"></p><p id="song-feedback" role="status" aria-atomic="true"></p></div><div class="song-stats"><strong id="song-lives" aria-live="polite" aria-atomic="true">3 hearts</strong>
+<svg id="song-hearts" data-lives="3" viewBox="0 0 70 22" aria-hidden="true" focusable="false">
+  <defs><path id="song-heart-shape" d="M11 19.5 3.5 12C-2.5 6 5.3-1.5 11 5.1 16.7-1.5 24.5 6 18.5 12Z"/></defs>
+  <use href="#song-heart-shape"/><use href="#song-heart-shape" x="24"/><use href="#song-heart-shape" x="48"/>
+</svg><span id="song-hits">0 matched</span><output id="song-run-time" aria-label="Game time remaining" aria-live="off"></output><output id="song-time" aria-label="Current cue time remaining" aria-live="off"></output></div></div>
+<form id="row-sounds" aria-labelledby="row-sounds-title">
+<div class="sound-heading"><h3 id="row-sounds-title">Row sounds</h3><span role="status" aria-live="polite"></span></div>
+<div class="sound-fields"><label>Top row<select name="topSound" disabled></select></label>
+<label>Bottom row<select name="bottomSound" disabled></select></label><button type="submit" name="applySounds" disabled>Apply</button></div>
+</form>
+<div id="grid" class="sequence" role="img" aria-label="Eight steps. Both rows are empty.">
+</div>
+<div class="song-only song-legend" id="song-legend" hidden><span><i class="target-key"></i>Place here</span><span><i class="match-key">✓</i>In place</span><span><i class="extra-key">×</i>Lift block</span></div>
+<div class="readouts"><div class="tempo-control"><span class="tempo-dial" id="dial" aria-hidden="true"></span><div class="tempo-fields"><span>Tempo</span><strong id="board-tempo">— BPM</strong></div></div><span id="playhead">Step — / 8</span><span id="elapsed"></span></div></div></div>
+<div class="record-controls"><button id="record" type="button" disabled>Start recording</button></div><p id="notice" role="status"></p></section>
+<section class="library" id="recordings-panel"><h2>Recordings</h2>
+<section id="replay-panel" class="instrument replay-panel" aria-label="Recording playback" hidden>
+<div class="instrument-head"><h3>Performance replay</h3><button id="replay-stop" type="button">Stop replay</button></div>
+<div id="replay-grid" class="sequence" role="img" aria-label="Recorded blocks"></div>
+<div class="readouts"><div class="tempo-control"><span class="tempo-dial" id="replay-dial" aria-hidden="true"></span><strong id="replay-tempo">— BPM</strong></div><span id="replay-step"></span></div>
+<div class="seek-controls"><label for="seek">Playback position</label><output id="replay-time" for="seek">0:00 / 0:00</output>
+<input id="seek" type="range" min="0" max="1" step="1" value="0" disabled></div>
+</section><p id="empty">Completed takes appear here.</p><ol id="takes"></ol><button id="older" type="button" hidden>Earlier recordings</button></section>
+<dialog id="take-details" aria-labelledby="take-details-title">
+<div class="details-head"><h2 id="take-details-title">Recording details</h2><button type="button" id="details-close">Close</button></div>
+<form id="rename-take"><label for="take-name">Recording name</label><input id="take-name" type="text" maxlength="80" autocomplete="off"><button>Save name</button></form>
+<h3 id="comments-title">Comments</h3>
+<form id="comment-take"><label for="take-comment">New comment</label><textarea id="take-comment" rows="3" maxlength="1000" required></textarea><button>Add comment</button></form>
+<p id="details-status" role="status"></p>
+<ol id="take-comments" aria-labelledby="comments-title"></ol><button type="button" id="earlier-comments" hidden>Earlier comments</button>
+</dialog>
+<dialog id="setup"><form method="dialog"><h2>Board connection</h2><button id="close" aria-label="Close connection setup">Close</button></form>
+<p id="setup-note">Connect the ESP32 by USB to open its recorder.</p>
+<button id="choose" type="button">Choose USB board</button>
+<form id="network" hidden><label>Wi-Fi network<input id="ssid" autocomplete="off" maxlength="32" placeholder="Use saved Wi-Fi"></label>
+<label>Password<input type="password" id="password" autocomplete="off" maxlength="64"></label>
+<button type="submit">Connect over Wi-Fi</button></form></dialog>
+</main><script>{{script}}</script></body></html>
