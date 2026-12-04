@@ -1,10 +1,10 @@
 # BeatBlocks performance recorder
 
-Open your board’s room link, or choose **Connect board** on the [recorder website](https://beatblocks-studio.netlify.app/). Desktop Chrome or Edge can read the room from a connected ESP32 over USB. For a new board, use the connection form to pair it and set up its Wi-Fi. After setup the ESP32 sends readings directly to the website. The browser remembers the last room you opened.
+Open the [BeatBlocks demo room](https://is.gd/BeatBlocks) to visit the team’s board and recordings. To use another board, open its room link or use the connection button on the [recorder website](https://beatblocks-studio.netlify.app/). Desktop Chrome or Edge can read the room from a connected ESP32 over USB. For a new board, use the connection form to pair it and set up its Wi-Fi. After setup the ESP32 sends readings directly to the website. The browser remembers the last room you opened.
 
 ## Recording a take
 
-The live board follows the blocks, LEDs and physical tempo as soon as its Wi-Fi room is online. Choose **Start recording** with any arrangement, including an empty board. The ESP32 timestamps block moves, steps, sound-bank changes and drum hits from then until **Stop & save**. Removing all blocks leaves the recording running through the silence.
+The live board follows the blocks, LEDs and physical tempo as soon as the room receives board updates. Choose **Start recording** with any arrangement, including an empty board. The ESP32 timestamps block moves, steps, sound-bank changes and drum hits from then until **Stop & save**. Removing all blocks leaves the recording running through the silence.
 
 Choose **Replay** beside a saved take. Drag **Playback position** to seek through its recorded board movements and instrument audio. The live board above it continues to show the physical instrument. **Delete** removes the selected take from the room after confirmation.
 
@@ -14,7 +14,7 @@ Choose **Rename & comment** beside a saved take to give it a name or add comment
 
 With the paired ESP32 plugged into this Mac by USB, BeatBlocks uses the Mac’s internet connection. Switch the Mac to a guest network or a personal hotspot and open the same room. Complete any guest Wi-Fi sign-in on the Mac. The board sends its sensor readings, recordings and game messages through the cable and receives the website’s commands in return. The helper starts at login. When the USB relay is unavailable, a powered board retries its own saved Wi-Fi.
 
-To install the helper on a Mac, connect the board, build the page, and run `bash mac-usb/install.sh` from `website/`. The firmware and helper both need USB relay support. The connection button reports cable presence on this Mac, and the recorder shows **Ready** when the room is receiving live readings.
+To install the helper on a Mac, connect the board, build the page, and run `bash mac-usb/install.sh` from `website/`. The firmware and helper both need USB relay support. The local Mac recorder reports whether the USB cable is connected. On the public site, **Board online** and **Board offline** reflect how recently the room received an update. A saved take can be replayed while the board is offline.
 
 The backend stores takes in the room’s D1 database. A recording already started continues when the website closes. Open the room again to stop it. The board buffers unacknowledged events in memory through a Wi-Fi outage and retries them. Power loss discards events still in board RAM. If the buffer fills, the recorder reports the loss and excludes incomplete takes from the library. A firmware reset in the middle of a take also leaves it incomplete.
 
